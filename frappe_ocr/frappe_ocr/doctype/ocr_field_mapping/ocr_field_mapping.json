@@ -1,0 +1,56 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Field Mapping",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:12:00.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [],
+ "field_order": [
+  "source_labels",
+  "target_field",
+  "table_field",
+  "conversion",
+  "required"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_labels",
+   "fieldtype": "Small Text",
+   "label": "Source Labels",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Separate alternative labels with |."
+  },
+  {
+   "fieldname": "target_field",
+   "fieldtype": "Data",
+   "label": "Target Field",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "table_field",
+   "fieldtype": "Data",
+   "label": "Table Field",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "conversion",
+   "fieldtype": "Select",
+   "label": "Conversion",
+   "options": "Text\nNumber\nDate\nLink\nCompare\nCurrency\nDigits",
+   "in_list_view": 1,
+   "default": "Text"
+  },
+  {
+   "fieldname": "required",
+   "fieldtype": "Check",
+   "label": "Required",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "editable_grid": 1
+}

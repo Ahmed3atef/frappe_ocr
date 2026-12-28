@@ -1,7 +1,7 @@
 app_name = "frappe_ocr"
 app_title = "Frappe OCR"
 app_publisher = "Ahmed Atef"
-app_description = "app contain nuqta modle runs on cpu to make OCR functionality work"
+app_description = "Local CPU document recognition with Nuqta and optional Waraqa"
 app_email = "clay674302@gmail.com"
 app_license = "mit"
 
@@ -247,3 +247,15 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+before_install = "frappe_ocr.install.before_install"
+after_install = "frappe_ocr.configuration.configure"
+after_migrate = ["frappe_ocr.install.after_migrate", "frappe_ocr.configuration.configure"]
+before_uninstall = "frappe_ocr.configuration.before_uninstall"
+
+app_include_js = "/assets/frappe_ocr/js/ocr.js"
+app_include_css = "/assets/frappe_ocr/css/ocr.css"
+
+has_permission = {"OCR Job": "frappe_ocr.access.has_job_permission"}
+doc_events = {"File": {"after_insert": "frappe_ocr.automation.on_attachment"}}
+scheduler_events = {"daily": ["frappe_ocr.automation.cleanup"]}

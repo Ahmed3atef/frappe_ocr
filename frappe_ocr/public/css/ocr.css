@@ -1,0 +1,123 @@
+.ocr-summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+	gap: var(--margin-md);
+	padding: var(--padding-md);
+	border-bottom: 1px solid var(--border-color);
+}
+
+.ocr-summary > strong {
+	grid-column: 1 / -1;
+}
+
+.ocr-summary div strong {
+	display: block;
+	font-size: var(--text-xl);
+	font-variant-numeric: tabular-nums;
+}
+
+.ocr-inbox {
+	padding: var(--padding-md);
+}
+
+.ocr-inbox-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) 1fr 1fr 1fr;
+	align-items: center;
+	gap: var(--margin-md);
+	padding: 14px 8px;
+	border-bottom: 1px solid var(--border-color);
+	overflow-wrap: anywhere;
+}
+
+.ocr-inbox-row small,
+.ocr-inbox-row strong {
+	display: block;
+}
+
+a.ocr-inbox-row:hover,
+a.ocr-inbox-row:focus-visible {
+	background: var(--control-bg);
+	text-decoration: none;
+}
+
+.ocr-inbox button {
+	margin-top: var(--margin-md);
+}
+
+.ocr-preview {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--margin-lg);
+}
+
+.ocr-original {
+	display: flex;
+	flex-direction: column;
+	gap: var(--margin-sm);
+	position: sticky;
+	top: 12px;
+}
+
+.ocr-original a {
+	color: var(--text-color);
+	text-decoration: underline;
+}
+
+.ocr-original object,
+.ocr-original img {
+	width: 100%;
+	height: 60vh;
+	object-fit: contain;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius);
+}
+
+.ocr-preview pre,
+.ocr-raw {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font: inherit;
+	line-height: 1.6;
+	text-align: start;
+	max-height: 60vh;
+	padding: var(--padding-sm);
+}
+
+.ocr-correction {
+	unicode-bidi: plaintext;
+	text-align: start;
+}
+
+.ocr-review-row {
+	display: flex;
+	flex-direction: column;
+	gap: var(--margin-xs);
+	border-top: 1px solid var(--border-color);
+	padding-block: var(--padding-md);
+	overflow-wrap: anywhere;
+}
+
+.ocr-review-row .form-group {
+	margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+	.ocr-inbox-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.ocr-inbox-row > :nth-child(2),
+	.ocr-inbox-row > :nth-child(4) {
+		display: none;
+	}
+
+	.ocr-preview {
+		grid-template-columns: 1fr;
+	}
+
+	.ocr-original object,
+	.ocr-original img {
+		height: 38vh;
+	}
+}

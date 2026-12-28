@@ -1,0 +1,180 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Settings",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:20:30.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "OCR Manager",
+   "read": 1,
+   "write": 1
+  }
+ ],
+ "field_order": [
+  "enabled",
+  "enable_waraqa",
+  "default_engine",
+  "default_mode",
+  "default_profile",
+  "maximum_file_size",
+  "maximum_pages",
+  "maximum_megapixels",
+  "image_resolution",
+  "extract_pdf_text",
+  "auto_rotate",
+  "deskew",
+  "enhance_contrast",
+  "reduce_noise",
+  "trim_borders",
+  "auto_classify",
+  "maximum_retries",
+  "retention_days",
+  "correct_perspective",
+  "email_account",
+  "email_profile"
+ ],
+ "fields": [
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1"
+  },
+  {
+   "fieldname": "enable_waraqa",
+   "fieldtype": "Check",
+   "label": "Enable Waraqa",
+   "default": "0",
+   "description": "Enable the optional local ONNX reader for printed Arabic. The initial setup requires model files."
+  },
+  {
+   "fieldname": "default_engine",
+   "fieldtype": "Select",
+   "label": "Default Engine",
+   "options": "Nuqta\nWaraqa",
+   "reqd": 1,
+   "default": "Nuqta"
+  },
+  {
+   "fieldname": "default_mode",
+   "fieldtype": "Select",
+   "label": "Default Mode",
+   "options": "as-written\nbare\nmarkdown\nid",
+   "default": "as-written"
+  },
+  {
+   "fieldname": "default_profile",
+   "fieldtype": "Link",
+   "label": "Default Profile",
+   "options": "OCR Profile"
+  },
+  {
+   "fieldname": "maximum_file_size",
+   "fieldtype": "Int",
+   "label": "Maximum File Size (MB)",
+   "default": "10"
+  },
+  {
+   "fieldname": "maximum_pages",
+   "fieldtype": "Int",
+   "label": "Maximum Pages",
+   "default": "30"
+  },
+  {
+   "fieldname": "maximum_megapixels",
+   "fieldtype": "Int",
+   "label": "Maximum Megapixels",
+   "default": "25"
+  },
+  {
+   "fieldname": "image_resolution",
+   "fieldtype": "Int",
+   "label": "PDF Resolution (DPI)",
+   "default": "180"
+  },
+  {
+   "fieldname": "extract_pdf_text",
+   "fieldtype": "Check",
+   "label": "Extract Pdf Text",
+   "default": "1"
+  },
+  {
+   "fieldname": "auto_rotate",
+   "fieldtype": "Check",
+   "label": "Auto Rotate",
+   "default": "1"
+  },
+  {
+   "fieldname": "deskew",
+   "fieldtype": "Check",
+   "label": "Deskew",
+   "default": "0"
+  },
+  {
+   "fieldname": "enhance_contrast",
+   "fieldtype": "Check",
+   "label": "Enhance Contrast",
+   "default": "0"
+  },
+  {
+   "fieldname": "reduce_noise",
+   "fieldtype": "Check",
+   "label": "Reduce Noise",
+   "default": "0"
+  },
+  {
+   "fieldname": "trim_borders",
+   "fieldtype": "Check",
+   "label": "Trim Borders",
+   "default": "0"
+  },
+  {
+   "fieldname": "auto_classify",
+   "fieldtype": "Check",
+   "label": "Auto Classify",
+   "default": "1"
+  },
+  {
+   "fieldname": "maximum_retries",
+   "fieldtype": "Int",
+   "label": "Maximum Retries",
+   "default": "1"
+  },
+  {
+   "fieldname": "retention_days",
+   "fieldtype": "Int",
+   "label": "Retention Days",
+   "default": "0",
+   "description": "Set to zero to keep OCR results."
+  },
+  {
+   "fieldname": "correct_perspective",
+   "label": "Correct Perspective",
+   "fieldtype": "Check",
+   "read_only": 0
+  },
+  {
+   "fieldname": "email_account",
+   "label": "Incoming Email Account",
+   "fieldtype": "Link",
+   "options": "Email Account",
+   "description": "Set both email fields to queue private attachments from this account."
+  },
+  {
+   "fieldname": "email_profile",
+   "label": "Email OCR Profile",
+   "fieldtype": "Link",
+   "options": "OCR Profile",
+   "description": "Set both email fields to queue private attachments from this account."
+  }
+ ],
+ "issingle": 1
+}
