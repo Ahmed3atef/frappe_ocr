@@ -1,5 +1,8 @@
 # Frappe OCR
 
+**New to Frappe OCR?** Read the [user guide](docs/user-guide/USER_GUIDE.md) or open the [printable PDF](docs/user-guide/Frappe-OCR-User-Guide.pdf).
+Download the [starter kit](docs/user-guide/Frappe-OCR-Starter-Kit.zip) for the PDF and [practice invoice](docs/user-guide/practice-invoice.png).
+
 Read private PDFs and images on a local CPU. Review the text, export a document or apply approved values to a draft.
 [Nuqta](https://github.com/SalahAlHaismawi/nuqta-ocr) is the default engine. [Waraqa](https://github.com/ieasybooks/waraqa) is optional.
 The app works with Frappe alone and adds starter profiles for installed ERPNext and HRMS DocTypes.
@@ -197,6 +200,7 @@ tail -8 logs/frappe_ocr_benchmark.log
 The test draws four business forms and reads each with both local engines. It checks 39 fields per engine,
 including invoice numbers, item quantities, rates, amounts and dates. A passing test confirms the reference
 mappings and successful transcription. Check the **exact** counts and missed fields in the log to assess accuracy.
+A local run matched 39 of 39 fields with Nuqta and 31 of 39 with Waraqa. These counts apply only to the four generated forms.
 See [field comparison results](CPU_BENCHMARK.md#business-form-comparison) for the scoring method and limitations.
 
 Before rollout, repeat the comparison on anonymized scans from your own suppliers. Use the same image,

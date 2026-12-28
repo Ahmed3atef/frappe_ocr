@@ -1,4 +1,4 @@
-# Nuqta CPU benchmark
+# CPU benchmarks for Nuqta and Waraqa
 
 Use this test to check the local model before connecting OCR to ERPNext.
 It generates synthetic files in a temporary directory and removes them after the test.
@@ -132,8 +132,21 @@ scores do not depend on the site's suppliers, employees or items.
 - **Seconds** measures each engine call. It excludes rendering the sample, extracting fields and saving drafts.
   Nuqta uses the running server. The first Waraqa call includes loading the cached models.
 
+### Local results after decimal parsing
+
+One local run used eight Nuqta threads and four Waraqa threads. Neither engine produced extra populated fields.
+
+| Generated form | Nuqta exact | Nuqta time | Waraqa exact | Waraqa time |
+| --- | ---: | ---: | ---: | ---: |
+| English invoice | 15/15 | 43.91 s | 8/15 | 4.45 s |
+| Arabic invoice | 15/15 | 48.96 s | 14/15 | 1.77 s |
+| Arabic expense receipt | 4/4 | 38.30 s | 4/4 | 1.15 s |
+| Bilingual bank transaction | 5/5 | 33.57 s | 5/5 | 1.19 s |
+| **Total** | **39/39** | **164.74 s** | **31/39** | **8.56 s** |
+
 ### Findings
 
+Waraqa returned `01234.` for the Arabic invoice number `001234`. Verify leading zeros before applying a draft.
 Nuqta reversed the English table columns together with their headings. Matching by heading preserved
 the item values. Waraqa read `Qty` as `٩ty` and `VAT` as `٧AT`. It also changed item codes and read
 the rate `70.00` as `70٠٥0`. The normalized value was `70050`. A correct grand total alone cannot
