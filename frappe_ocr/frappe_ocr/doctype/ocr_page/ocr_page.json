@@ -1,0 +1,76 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Page",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:12:00.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [],
+ "field_order": [
+  "page_number",
+  "status",
+  "method",
+  "raw_text",
+  "corrected_text",
+  "processing_time",
+  "attempts",
+  "error_message"
+ ],
+ "fields": [
+  {
+   "fieldname": "page_number",
+   "fieldtype": "Int",
+   "label": "Page Number",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nCompleted\nFailed",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Data",
+   "label": "Method",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "raw_text",
+   "fieldtype": "Long Text",
+   "label": "Raw Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "corrected_text",
+   "fieldtype": "Long Text",
+   "label": "Corrected Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "processing_time",
+   "fieldtype": "Float",
+   "label": "Processing Time",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message",
+   "read_only": 1
+  }
+ ],
+ "istable": 1
+}

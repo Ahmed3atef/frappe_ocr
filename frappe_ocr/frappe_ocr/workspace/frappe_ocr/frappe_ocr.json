@@ -1,0 +1,52 @@
+{
+ "module": "Frappe OCR",
+ "modified": "2026-12-28 14:15:00.000000",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "OCR Manager"
+  },
+  {
+   "role": "OCR Reviewer"
+  },
+  {
+   "role": "OCR User"
+  }
+ ],
+ "doctype": "Workspace",
+ "name": "Frappe OCR",
+ "title": "Frappe OCR",
+ "label": "Frappe OCR",
+ "public": 1,
+ "icon": "file",
+ "shortcuts": [
+  {
+   "label": "OCR Inbox",
+   "link_to": "ocr-inbox",
+   "type": "Page"
+  },
+  {
+   "label": "OCR Job",
+   "link_to": "OCR Job",
+   "type": "DocType"
+  },
+  {
+   "label": "OCR Profile",
+   "link_to": "OCR Profile",
+   "type": "DocType"
+  },
+  {
+   "label": "OCR Alias",
+   "link_to": "OCR Alias",
+   "type": "DocType"
+  },
+  {
+   "label": "OCR Settings",
+   "link_to": "OCR Settings",
+   "type": "DocType"
+  }
+ ],
+ "content": "[{\"id\":\"ocrHome0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OCR Inbox\",\"col\":6}},{\"id\":\"ocrHome1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OCR Job\",\"col\":6}},{\"id\":\"ocrHome2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OCR Profile\",\"col\":4}},{\"id\":\"ocrHome3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OCR Alias\",\"col\":4}},{\"id\":\"ocrHome4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OCR Settings\",\"col\":4}}]"
+}

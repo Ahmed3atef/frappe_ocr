@@ -1,0 +1,66 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Alias",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:12:00.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "OCR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "field_order": [
+  "profile",
+  "link_doctype",
+  "source_value",
+  "link_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "OCR Profile",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "link_doctype",
+   "fieldtype": "Link",
+   "label": "Link Doctype",
+   "options": "DocType",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_value",
+   "fieldtype": "Data",
+   "label": "Source Value",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "link_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Link Name",
+   "options": "link_doctype",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "autoname": "hash",
+ "track_changes": 1
+}

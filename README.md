@@ -1,6 +1,8 @@
 ### Frappe OCR
 
-app contain nuqta modle runs on cpu to make OCR functionality work
+Frappe OCR uses Nuqta to read printed Arabic documents on a local CPU.
+
+The [CPU benchmark](CPU_BENCHMARK.md) checks the model on synthetic invoices. Desk integration is pending.
 
 ### Installation
 

@@ -1,0 +1,90 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Review Value",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:12:00.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [],
+ "field_order": [
+  "page_number",
+  "source_text",
+  "target_field",
+  "table_field",
+  "row_number",
+  "extracted_value",
+  "corrected_value",
+  "approved",
+  "validation_status",
+  "warning"
+ ],
+ "fields": [
+  {
+   "fieldname": "page_number",
+   "fieldtype": "Int",
+   "label": "Page Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_text",
+   "fieldtype": "Small Text",
+   "label": "Source Text",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_field",
+   "fieldtype": "Data",
+   "label": "Target Field",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "table_field",
+   "fieldtype": "Data",
+   "label": "Table Field",
+   "read_only": 1
+  },
+  {
+   "fieldname": "row_number",
+   "fieldtype": "Int",
+   "label": "Row Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "extracted_value",
+   "fieldtype": "Small Text",
+   "label": "Extracted Value",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "corrected_value",
+   "fieldtype": "Small Text",
+   "label": "Corrected Value",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "approved",
+   "fieldtype": "Check",
+   "label": "Approved",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "validation_status",
+   "fieldtype": "Data",
+   "label": "Validation Status",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warning",
+   "fieldtype": "Small Text",
+   "label": "Warning",
+   "read_only": 1
+  }
+ ],
+ "istable": 1
+}

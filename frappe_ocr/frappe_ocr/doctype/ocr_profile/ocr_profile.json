@@ -1,0 +1,118 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Profile",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:20:30.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "OCR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "OCR Reviewer",
+   "read": 1
+  },
+  {
+   "role": "OCR User",
+   "read": 1
+  }
+ ],
+ "field_order": [
+  "profile_name",
+  "enabled",
+  "target_doctype",
+  "engine",
+  "mode",
+  "keywords",
+  "allow_create",
+  "allow_update",
+  "extract_tables",
+  "auto_process_attachments",
+  "mappings"
+ ],
+ "fields": [
+  {
+   "fieldname": "profile_name",
+   "fieldtype": "Data",
+   "label": "Profile Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "in_list_view": 1,
+   "default": "1"
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Target Doctype",
+   "options": "DocType",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "engine",
+   "fieldtype": "Select",
+   "label": "Engine",
+   "options": "\nNuqta\nWaraqa",
+   "description": "Leave blank to use the site default."
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "as-written\nbare\nmarkdown\nid",
+   "default": "as-written"
+  },
+  {
+   "fieldname": "keywords",
+   "fieldtype": "Small Text",
+   "label": "Keywords",
+   "description": "Separate document classification keywords with |."
+  },
+  {
+   "fieldname": "allow_create",
+   "fieldtype": "Check",
+   "label": "Allow Create"
+  },
+  {
+   "fieldname": "allow_update",
+   "fieldtype": "Check",
+   "label": "Allow Update"
+  },
+  {
+   "fieldname": "extract_tables",
+   "fieldtype": "Check",
+   "label": "Extract Tables"
+  },
+  {
+   "fieldname": "auto_process_attachments",
+   "fieldtype": "Check",
+   "label": "Auto Process Attachments",
+   "description": "Process private attachments on drafts of the target DocType."
+  },
+  {
+   "fieldname": "mappings",
+   "fieldtype": "Table",
+   "label": "Mappings",
+   "options": "OCR Field Mapping"
+  }
+ ],
+ "autoname": "field:profile_name",
+ "track_changes": 1
+}

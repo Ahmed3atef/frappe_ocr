@@ -1,0 +1,284 @@
+{
+ "doctype": "DocType",
+ "name": "OCR Job",
+ "module": "Frappe OCR",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 14:20:30.000000",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "if_owner": 1
+  },
+  {
+   "role": "OCR Manager",
+   "read": 1,
+   "if_owner": 1
+  },
+  {
+   "role": "OCR Reviewer",
+   "read": 1,
+   "if_owner": 1
+  },
+  {
+   "role": "OCR User",
+   "read": 1,
+   "if_owner": 1
+  }
+ ],
+ "field_order": [
+  "status",
+  "source_file",
+  "file_url",
+  "profile",
+  "company",
+  "requested_by",
+  "progress",
+  "error_message",
+  "review_preview",
+  "reference_doctype",
+  "reference_name",
+  "reference_modified",
+  "target_doctype",
+  "target_name",
+  "details",
+  "engine",
+  "mode",
+  "force_ocr",
+  "page_range",
+  "region",
+  "total_pages",
+  "processed_pages",
+  "processing_time",
+  "model_version",
+  "generation",
+  "source_hash",
+  "pages",
+  "review_values",
+  "export_status",
+  "searchable_pdf",
+  "classify",
+  "profile_modified"
+ ],
+ "fields": [
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Queued\nProcessing\nNeeds Review\nCompleted\nApplied\nFailed\nCancelled",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_file",
+   "fieldtype": "Link",
+   "label": "Source File",
+   "options": "File",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "file_url",
+   "fieldtype": "Small Text",
+   "label": "File Url",
+   "read_only": 1
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Link",
+   "label": "Profile",
+   "options": "OCR Profile",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Data",
+   "label": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "progress",
+   "fieldtype": "Percent",
+   "label": "Progress",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_preview",
+   "fieldtype": "HTML",
+   "label": "Review Preview",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Doctype",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Name",
+   "options": "reference_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_modified",
+   "fieldtype": "Datetime",
+   "label": "Reference Modified",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Target Doctype",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Target Name",
+   "options": "target_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Section Break",
+   "label": "Details",
+   "read_only": 1,
+   "collapsible": 1
+  },
+  {
+   "fieldname": "engine",
+   "fieldtype": "Select",
+   "label": "Engine",
+   "options": "Nuqta\nWaraqa",
+   "default": "Nuqta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Mode",
+   "options": "as-written\nbare\nmarkdown\nid",
+   "read_only": 1,
+   "default": "as-written"
+  },
+  {
+   "fieldname": "force_ocr",
+   "fieldtype": "Check",
+   "label": "Force Ocr",
+   "read_only": 1
+  },
+  {
+   "fieldname": "page_range",
+   "fieldtype": "Data",
+   "label": "Page Range",
+   "read_only": 1
+  },
+  {
+   "fieldname": "region",
+   "fieldtype": "Small Text",
+   "label": "Region",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_pages",
+   "fieldtype": "Int",
+   "label": "Total Pages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "processed_pages",
+   "fieldtype": "Int",
+   "label": "Processed Pages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "processing_time",
+   "fieldtype": "Float",
+   "label": "Processing Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "model_version",
+   "fieldtype": "Data",
+   "label": "Model Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "generation",
+   "fieldtype": "Int",
+   "label": "Generation",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "source_hash",
+   "fieldtype": "Data",
+   "label": "Source Hash",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "pages",
+   "fieldtype": "Table",
+   "label": "Pages",
+   "options": "OCR Page",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_values",
+   "fieldtype": "Table",
+   "label": "Review Values",
+   "options": "OCR Review Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "export_status",
+   "label": "Export Status",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "searchable_pdf",
+   "label": "Searchable Pdf",
+   "fieldtype": "Data",
+   "read_only": 1
+  },
+  {
+   "fieldname": "classify",
+   "fieldtype": "Check",
+   "label": "Classify",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "profile_modified",
+   "fieldtype": "Datetime",
+   "label": "Profile Modified",
+   "hidden": 1,
+   "read_only": 1
+  }
+ ],
+ "autoname": "format:OCR-{YYYY}-{#####}",
+ "allow_rename": 0
+}

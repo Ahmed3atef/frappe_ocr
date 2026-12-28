@@ -1,0 +1,23 @@
+{
+ "module": "Frappe OCR",
+ "modified": "2026-12-28 14:15:00.000000",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "OCR Manager"
+  },
+  {
+   "role": "OCR Reviewer"
+  },
+  {
+   "role": "OCR User"
+  }
+ ],
+ "doctype": "Page",
+ "name": "ocr-inbox",
+ "page_name": "ocr-inbox",
+ "title": "OCR Inbox",
+ "standard": "Yes"
+}
