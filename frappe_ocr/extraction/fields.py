@@ -53,7 +53,8 @@ def headers(pages: list, mappings: list) -> dict:
 	pattern = re.compile(rf"(?<!\S)({names})(?=\s|[:\uff1a=]|$)", re.I)
 	for number, lines, _ in pages:
 		for line in lines:
-			matches = list(pattern.finditer(line))
+			# A trailing label can be part of a name such as "Demo Customer Group".
+			matches = [match for match in pattern.finditer(line) if match.end() < len(line)]
 			for i, match in enumerate(matches):
 				end = matches[i + 1].start() if i + 1 < len(matches) else len(line)
 				value = line[match.end() : end].lstrip(" :=\uff1a").strip()
@@ -71,6 +72,11 @@ def table_rows(pages: list, mappings: list) -> list:
 			if not table:
 				continue
 			keys = [labels.get(col.strip().casefold()) for col in table[0]]
+			# Vertical label/value receipts are already available as labeled lines.
+			if len(keys) == 2 and keys.count(None) == 1:
+				column = 0 if keys[0] else 1
+				if any(len(row) == 2 and row[column].strip().casefold() in labels for row in table[1:]):
+					continue
 			if not any(keys) or ("item_code" in labels.values() and "item_code" not in keys):
 				continue
 			for cells in table[1:]:

@@ -72,7 +72,12 @@ DEFAULTS = {
 	),
 	"Customer": (
 		"Customer Registration|تسجيل عميل",
-		(("customer_name", "Customer|Company Name|اسم العميل", "Text"), ("tax_id", TAX_ID, "Digits")),
+		(
+			("customer_name", "Customer|Company Name|اسم العميل", "Text"),
+			("tax_id", TAX_ID, "Digits"),
+			("customer_group", "Customer Group|مجموعة العملاء", "Link"),
+			("territory", "Territory|المنطقة", "Link"),
+		),
 	),
 	"Employee": (
 		"Passport|جواز السفر",

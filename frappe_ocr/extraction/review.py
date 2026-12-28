@@ -23,12 +23,41 @@ def extract(job: Document, profile: Document) -> list[dict]:
 	for mapping in profile.mappings:
 		groups[mapping.table_field or ""].append(mapping)
 	fields = groups.pop("", [])
-	found = headers(pages, fields)
+	receipt_fields = groups.get("expenses", []) if profile.extract_tables else []
+	labels = [*fields, *receipt_fields]
+	rows = _labeled_rows(fields, headers(pages, labels))
+	if profile.extract_tables:
+		for table, mappings in groups.items():
+			rows.extend(_table_rows(pages, table, mappings, labels))
+	match_links(profile, rows, job.reference_name)
+	return rows
+
+
+def _table_rows(pages, table, mappings, labels):
+	rows = []
+	index = 0
+	for page in pages:
+		data = table_rows([page], mappings)
+		if table == "expenses" and not data:
+			found = headers([page], labels)
+			if any(found[m.target_field] for m in mappings):
+				index += 1
+				rows.extend(_labeled_rows(mappings, found, index, page[0]))
+		for number, source, values in data:
+			index += 1
+			for mapping in mappings:
+				rows.append(_review_row(mapping, values.get(mapping.target_field, ""), number, source, index))
+	if table == "expenses" and not rows and pages:
+		return _labeled_rows(mappings, headers([], mappings), 1, pages[0][0])
+	return rows
+
+
+def _labeled_rows(fields, found, index=0, page=0):
 	rows = []
 	for mapping in fields:
 		choices = found[mapping.target_field]
-		value, (number, source) = next(iter(choices.items()), ("", (0, "")))
-		row = _review_row(mapping, value, number, source)
+		value, (number, source) = next(iter(choices.items()), ("", (page, "")))
+		row = _review_row(mapping, value, number, source, index)
 		if len(choices) > 1:
 			row.update(
 				validation_status="Ambiguous",
@@ -37,24 +66,6 @@ def extract(job: Document, profile: Document) -> list[dict]:
 				warning=_("Enter the correct value from the page."),
 			)
 		rows.append(row)
-	if profile.extract_tables:
-		for table, mappings in groups.items():
-			data = table_rows(pages, mappings)
-			if not data and table == "expenses":
-				values = headers(pages, mappings)
-				data = [
-					(
-						1,
-						"",
-						{key: next(iter(matches)) for key, matches in values.items() if len(matches) == 1},
-					)
-				]
-			for idx, (number, source, values) in enumerate(data, 1):
-				for mapping in mappings:
-					rows.append(
-						_review_row(mapping, values.get(mapping.target_field, ""), number, source, idx)
-					)
-	match_links(profile, rows, job.reference_name)
 	return rows
 
 

@@ -119,6 +119,10 @@
 			corrected_text: corrected_text || raw_text,
 		}));
 		const values = (job.review_values || []).map((row) => ({ ...row }));
+		const profile = profiles.find((p) => p.name === job.profile);
+		if (values.length && profile?.target_doctype) {
+			await prepare_review(job, profile.target_doctype, values);
+		}
 		let current;
 		let controls = [];
 		const dialog = new frappe.ui.Dialog({
@@ -198,7 +202,7 @@
 			current.corrected_text = dialog.get_value("text");
 			for (const { row, input, check } of controls) {
 				row.corrected_value = input.get_value();
-				row.approved = check.get_value();
+				row.approved = check ? check.get_value() : 0;
 			}
 		}
 
@@ -221,6 +225,21 @@
 			controls = values
 				.filter((r) => (r.page_number || pages[0].page_number) === current.page_number)
 				.map((row) => review_row(rows, row));
+			for (const { row, input } of controls) {
+				if (!row.items || row.target_field !== "item_code") continue;
+				const group = controls.filter(
+					(c) => c.row.items && c.row.row_number === row.row_number
+				);
+				const refresh = () => {
+					const code = input.get_value();
+					const matches = row.items.filter((item) => code && item.item_code === code);
+					const item = matches.length === 1 ? matches[0] : null;
+					for (const control of group) control.show_current(item);
+				};
+				input.df.onchange = refresh;
+				input.$input.on("input", refresh);
+				refresh();
+			}
 		}
 		dialog.show();
 		await dialog.set_value("page", String(pages[0].page_number));
@@ -228,23 +247,78 @@
 		show_page();
 	}
 
+	async function prepare_review(job, doctype, values) {
+		const [profile, draft] = await Promise.all([
+			frappe.xcall("frappe.client.get", { doctype: "OCR Profile", name: job.profile }),
+			job.reference_name && job.reference_doctype === doctype
+				? frappe.xcall("frappe.client.get", { doctype, name: job.reference_name })
+				: null,
+			frappe.model.with_doctype(doctype),
+		]);
+		const references = {
+			purchase_order: "Purchase Order",
+			purchase_receipt: "Purchase Receipt",
+		};
+		for (const row of values) {
+			const table = row.table_field && frappe.meta.get_docfield(doctype, row.table_field);
+			const field = frappe.meta.get_docfield(table?.options || doctype, row.target_field);
+			const mapping = profile.mappings.find(
+				(m) =>
+					(m.table_field || "") === (row.table_field || "") &&
+					m.target_field === row.target_field
+			);
+			row.compare = mapping?.conversion === "Compare";
+			row.label = __(field?.label || frappe.model.unscrub(row.target_field));
+			if (table) row.label = [__(table.label), row.row_number, row.label].join(" / ");
+			if (field?.fieldtype === "Link") row.link = field.options;
+			else if (!table && doctype === "Purchase Invoice")
+				row.link = references[row.target_field];
+			if (!draft || !field || field.hidden) continue;
+			let record = draft;
+			if (table) {
+				const children = draft[row.table_field] || [];
+				if (
+					row.table_field === "items" &&
+					frappe.meta.get_docfield(table.options, "item_code")
+				) {
+					row.items = children;
+					continue;
+				} else {
+					record = children[row.row_number - 1];
+				}
+			}
+			row.existing = record?.[row.target_field];
+		}
+	}
+
 	function review_row(parent, row) {
 		const block = $('<div class="ocr-review-row">').appendTo(parent);
-		const target = row.table_field
-			? [row.table_field, row.row_number, row.target_field].join(" / ")
-			: row.target_field;
 		block.append(
-			$("<strong>").text(target),
+			$("<strong>").text(row.label || row.target_field),
 			$('<span class="text-muted" dir="auto">').text(row.source_text)
 		);
+		const existing = $('<span dir="auto">').appendTo(block);
+		function show_current(item) {
+			const value = row.items ? item?.[row.target_field] : row.existing;
+			existing.empty().toggle(value != null && value !== "");
+			if (value != null && value !== "") {
+				existing.text(
+					item
+						? __("Current value for {0}: {1}", [item.item_code, value])
+						: __("Current value: {0}", [value])
+				);
+			}
+		}
+		show_current();
 		if (row.warning || row.validation_status) {
 			block.append($("<span>").text(row.warning || __(row.validation_status)));
 		}
-		const control = (fieldtype, label, value) => {
+		const control = (fieldtype, label, value, options) => {
 			const field = frappe.ui.form.make_control({
 				parent: block,
 				df: {
 					fieldtype,
+					options,
 					label,
 					fieldname: fieldtype.toLowerCase() + "_" + row.idx,
 					input_class: "ocr-correction",
@@ -254,9 +328,14 @@
 			field.set_input(value);
 			return field;
 		};
-		const input = control("Data", __("Value"), row.corrected_value || row.extracted_value);
-		const check = control("Check", __("Approve"), row.approved);
-		return { row, input, check };
+		const input = control(
+			row.link ? "Link" : "Data",
+			row.compare ? __("Expected total") : __("Proposed value"),
+			row.corrected_value || row.extracted_value,
+			row.link
+		);
+		const check = row.compare ? null : control("Check", __("Approve"), row.approved);
+		return { row, input, check, show_current };
 	}
 
 	function add_exports(frm, change) {
