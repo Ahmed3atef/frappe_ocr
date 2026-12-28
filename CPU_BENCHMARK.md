@@ -82,3 +82,13 @@ Do not infer missing decimal points or strip leading zeros.
 Show the original image during review and compare totals with ERPNext calculations.
 The sample set cannot establish accuracy on real invoices.
 Test anonymized supplier documents before enabling automatic field mapping.
+
+## Optional Waraqa v1
+
+Waraqa uses four CPU threads at most. Its [model repository](https://huggingface.co/ieasybooks-org/waraqa) supplies six ONNX files totaling about 224 MB.
+For offline setup, place `v1.onnx`, `lines.onnx`, `layout.onnx`, `couplets.onnx`, `english.onnx` and `tables.onnx` under `config/frappe_ocr/waraqa-v1` in the Bench.
+The exact revision and SHA-256 digests are in [the Waraqa adapter](frappe_ocr/engine/waraqa.py).
+
+One local four-thread run took 3.10 seconds for the Arabic excerpt including model load, 0.97 seconds for the mixed excerpt and 1.18 seconds for the table.
+The mixed text matched. The Arabic invoice number lost a leading zero. The table had reversed columns and character errors.
+These are short synthetic samples. Keep manual review enabled for numbers and financial documents.

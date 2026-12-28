@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils.file_manager import save_file
 from reportlab.pdfgen.canvas import Canvas
 
 from frappe_ocr import api, automation, documents, jobs
@@ -23,18 +22,15 @@ class TestOCRJobs(FrappeTestCase):
 		self.addCleanup(queue.stop)
 		stream = BytesIO()
 		pdf = Canvas(stream)
+		filename = f"ocr-fixture-{frappe.generate_hash(length=8)}.pdf"
+		pdf.setTitle(filename)
 		for text in ["Task: Check invoice", "Task: Check receipt"]:
 			pdf.drawString(50, 750, text)
 			pdf.showPage()
 		pdf.save()
-		self.file = save_file("ocr-fixture.pdf", stream.getvalue(), None, None, is_private=1)
-		self.addCleanup(self._cleanup_file)
-
-	def _cleanup_file(self):
-		if frappe.db.exists("File", self.file.name):
-			for name in frappe.get_all("OCR Job", filters={"source_file": self.file.name}, pluck="name"):
-				frappe.delete_doc("OCR Job", name, delete_permanently=True)
-			self.file.delete(ignore_permissions=True)
+		self.file = frappe.get_doc(
+			{"doctype": "File", "file_name": filename, "content": stream.getvalue(), "is_private": 1}
+		).insert()
 
 	def _run(self, name, generation=1):
 		jobs.prepare(name, generation)
@@ -230,50 +226,68 @@ class TestOCRJobs(FrappeTestCase):
 			settings.enable_waraqa = 1
 			self.enqueue.reset_mock()
 			settings.save()
-			self.assertIn("frappe_ocr.engine.prepare_waraqa", [call.args[0] for call in self.enqueue.call_args_list if call.args])
+			self.assertIn(
+				"frappe_ocr.engine.prepare_waraqa",
+				[call.args[0] for call in self.enqueue.call_args_list if call.args],
+			)
 			self.assertEqual(api.engines()["default_engine"], "Nuqta")
-			self.assertRaises(frappe.ValidationError, api.create_job, self.file.name, engine="Waraqa", mode="id")
-			profile = frappe.get_doc({"doctype":"OCR Profile","profile_name":"Waraqa text","enabled":1,
-				"engine":"Waraqa","mode":"as-written"}).insert()
+			self.assertRaises(
+				frappe.ValidationError, api.create_job, self.file.name, engine="Waraqa", mode="id"
+			)
+			profile = frappe.get_doc(
+				{
+					"doctype": "OCR Profile",
+					"profile_name": "Waraqa text",
+					"enabled": 1,
+					"engine": "Waraqa",
+					"mode": "as-written",
+				}
+			).insert()
 			job = api.create_job(self.file.name, profile.name, force_ocr=1, page_range="1")
-			with patch("frappe_ocr.engine.waraqa.read_page", return_value={"failed":False,"text":"Task: Check"}) as reader:
+			with patch(
+				"frappe_ocr.engine.waraqa.read_page", return_value={"failed": False, "text": "Task: Check"}
+			) as reader:
 				result = self._run(job["name"])
 			reader.assert_called_once()
-			self.assertEqual(result.engine,"Waraqa")
+			self.assertEqual(result.engine, "Waraqa")
 			self.assertEqual(result.pages[0].method, "Waraqa")
 			self.assertEqual(result.model_version, "waraqa-v1")
-			name = api.create_job(self.file.name,profile.name,engine="Nuqta")["name"]
+			name = api.create_job(self.file.name, profile.name, engine="Nuqta")["name"]
 			self.assertEqual(api.get_job(name).engine, "Nuqta")
-			settings.default_engine="Waraqa"
+			settings.default_engine = "Waraqa"
 			settings.save()
-			name = api.create_job(self.file.name,"__text__")["name"]
+			name = api.create_job(self.file.name, "__text__")["name"]
 			self.assertEqual(api.get_job(name).engine, "Waraqa")
 		finally:
-			settings.enable_waraqa,settings.default_engine=original
+			settings.enable_waraqa, settings.default_engine = original
 			settings.save()
 
 	def test_private_email_intake(self):
-		self.file.attached_to_doctype="Communication"
-		self.file.attached_to_name="OCR email"
-		mail=frappe._dict(sent_or_received="Received",communication_medium="Email",
-			email_account="Invoices",check_permission=lambda _:None)
-		settings=frappe._dict(email_account="Invoices",email_profile="Supplier Invoice")
+		self.file.attached_to_doctype = "Communication"
+		self.file.attached_to_name = "OCR email"
+		mail = frappe._dict(
+			sent_or_received="Received",
+			communication_medium="Email",
+			email_account="Invoices",
+			check_permission=lambda _: None,
+		)
+		settings = frappe._dict(email_account="Invoices", email_profile="Supplier Invoice")
 		with (
-			patch("frappe_ocr.automation.frappe.get_doc",side_effect=[self.file,mail,self.file,mail]),
-			patch("frappe_ocr.automation.frappe.get_single",return_value=settings),
+			patch("frappe_ocr.automation.frappe.get_doc", side_effect=[self.file, mail, self.file, mail]),
+			patch("frappe_ocr.automation.frappe.get_single", return_value=settings),
 			patch("frappe_ocr.automation.create_job") as create,
 		):
 			automation.queue_email(self.file.name)
-			create.assert_called_once_with(self.file.name,"Supplier Invoice")
-			mail.sent_or_received="Sent"
+			create.assert_called_once_with(self.file.name, "Supplier Invoice")
+			mail.sent_or_received = "Sent"
 			automation.queue_email(self.file.name)
 			create.assert_called_once()
 
 	def test_expiration_preserves_source(self):
-		name=api.create_job(self.file.name,profile="__text__")["name"]
+		name = api.create_job(self.file.name, profile="__text__")["name"]
 		api.cancel(name)
-		frappe.db.set_value("OCR Job",name,"modified","2001-01-01",update_modified=False)
-		with patch("frappe_ocr.automation.frappe.db.get_single_value",return_value=3650):
+		frappe.db.set_value("OCR Job", name, "modified", "2001-01-01", update_modified=False)
+		with patch("frappe_ocr.automation.frappe.db.get_single_value", return_value=3650):
 			automation.cleanup()
-		self.assertFalse(frappe.db.exists("OCR Job",name))
-		self.assertTrue(frappe.db.exists("File",self.file.name))
+		self.assertFalse(frappe.db.exists("OCR Job", name))
+		self.assertTrue(frappe.db.exists("File", self.file.name))

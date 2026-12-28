@@ -1,7 +1,7 @@
 app_name = "frappe_ocr"
 app_title = "Frappe OCR"
 app_publisher = "Ahmed Atef"
-app_description = "Local CPU document recognition with Nuqta"
+app_description = "Local CPU document recognition with Nuqta and optional Waraqa"
 app_email = "clay674302@gmail.com"
 app_license = "mit"
 

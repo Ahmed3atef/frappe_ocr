@@ -9,6 +9,7 @@ from time import perf_counter
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.query_builder.functions import Count, Sum
 from frappe.utils.background_jobs import get_queues_timeout
 
 from frappe_ocr import access, documents
@@ -210,3 +211,31 @@ def render_export(name: str, generation: int) -> None:
 		job.export_status = "Failed"
 		job.error_message = _message(exc)
 	persist(job)
+
+
+def statistics() -> dict:
+	"""Count approved and edited fields without treating user edits as accuracy measurements."""
+	job = frappe.qb.DocType("OCR Job")
+	value = frappe.qb.DocType("OCR Review Value")
+	owned = job.owner == frappe.session.user
+	counts = (
+		frappe.qb.from_(job)
+		.select(job.status, Count(job.name), Sum(job.processed_pages), Sum(job.processing_time))
+		.where(owned)
+		.groupby(job.status)
+		.run()
+	)
+	approved = (
+		frappe.qb.from_(job)
+		.join(value)
+		.on((value.parent == job.name) & (value.parenttype == "OCR Job"))
+		.where(owned & (value.approved == 1))
+	)
+	changed = (value.corrected_value != "") & (value.corrected_value != value.extracted_value)
+	return {
+		"counts": {row[0]: row[1] for row in counts},
+		"pages": sum(row[2] or 0 for row in counts),
+		"seconds": round(sum(row[3] or 0 for row in counts), 1),
+		"approved": approved.select(Count(value.name)).run()[0][0],
+		"corrected": approved.where(changed).select(Count(value.name)).run()[0][0],
+	}

@@ -13,8 +13,8 @@ from frappe import _
 from frappe.model.document import Document
 from PIL import Image, ImageChops, ImageFilter, ImageOps
 
-from frappe_ocr.engine.geometry import correct
 from frappe_ocr.engine import resolve
+from frappe_ocr.engine.geometry import correct
 
 FORMATS = {
 	"png": "PNG",

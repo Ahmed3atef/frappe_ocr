@@ -12,8 +12,10 @@ class OCRSettings(Document):
 		validate_settings(self)
 
 	def on_update(self) -> None:
-		if self.enabled and self.enable_waraqa and (
-			self.has_value_changed("enable_waraqa") or self.has_value_changed("enabled")
+		if (
+			self.enabled
+			and self.enable_waraqa
+			and (self.has_value_changed("enable_waraqa") or self.has_value_changed("enabled"))
 		):
 			frappe.enqueue(
 				"frappe_ocr.engine.prepare_waraqa",
