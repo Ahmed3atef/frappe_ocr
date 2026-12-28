@@ -92,3 +92,58 @@ The exact revision and SHA-256 digests are in [the Waraqa adapter](frappe_ocr/en
 One local four-thread run took 3.10 seconds for the Arabic excerpt including model load, 0.97 seconds for the mixed excerpt and 1.18 seconds for the table.
 The mixed text matched. The Arabic invoice number lost a leading zero. The table had reversed columns and character errors.
 These are short synthetic samples. Keep manual review enabled for numbers and financial documents.
+
+## Business form comparison
+
+The [business form test](frappe_ocr/integrations/test_business_ocr.py) draws an English invoice,
+an Arabic invoice, an Arabic expense receipt and a bilingual bank transaction. All data is synthetic.
+Both engines read copies of the same RGB images. Each invoice has two item rows.
+The invoices use 1040 × 980 pixels. The other forms use 1040 × 580 pixels.
+The renderer needs DejaVu Sans, DejaVu Sans Bold and Pillow with RAQM for Arabic text.
+
+### Run the comparison
+
+Cache both models first. The benchmark calls the local engine adapters directly.
+It does not change the site engine, enable Waraqa for users or create ERPNext records.
+
+From the development workspace, run the following commands on a disposable local site.
+
+```sh
+FRAPPE_OCR_COMPARE=1 \
+    frappe-bench/env/bin/python scripts/run_tests.py --site tutorial.localhost \
+    --module frappe_ocr.integrations.test_business_ocr
+tail -8 frappe-bench/logs/frappe_ocr_benchmark.log
+```
+
+The ordinary app test suite checks all expected values against the reference transcription.
+The optional comparison checks that each engine returns text. It logs the field scores and synthetic
+transcriptions. A successful test can include incorrect values.
+
+### How to read the scores
+
+The test uses Markdown mode for invoices and receipts and as-written mode for the bank transaction.
+It runs field extraction with the starter mappings. It skips matching against local records so the
+scores do not depend on the site's suppliers, employees or items.
+
+- **Exact** counts expected values that match after the app normalizes digits, dates, currencies and amounts.
+  Each field must match its target field name and row number. Leading zeros and decimal places count.
+- **Missed** lists expected fields with missing or different values. A missing row loses all its fields.
+- **Extra** lists unexpected populated fields separately. Check this list even when all expected values match.
+- **Seconds** measures each engine call. It excludes rendering the sample, extracting fields and saving drafts.
+  Nuqta uses the running server. The first Waraqa call includes loading the cached models.
+
+### Findings
+
+Nuqta reversed the English table columns together with their headings. Matching by heading preserved
+the item values. Waraqa read `Qty` as `٩ty` and `VAT` as `٧AT`. It also changed item codes and read
+the rate `70.00` as `70٠٥0`. The normalized value was `70050`. A correct grand total alone cannot
+confirm that individual items are correct.
+
+Waraqa's Markdown exporter places a backslash before some decimal points in table cells.
+The parser now reads a numeric cell such as `125\.25` as `125.25` and preserves the original transcription.
+Replaying the first English invoice output recovered three fields, raising the score from 5 to 8 of 15.
+The parser does not infer missing decimal points or repair uncertain identifiers.
+
+Keep Nuqta as the default for invoices and review all financial values. Use a larger set of anonymized
+documents to evaluate production accuracy. These four clean forms do not cover camera distortion,
+stamps, handwriting or the range of layouts used by real suppliers.

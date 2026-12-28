@@ -184,8 +184,25 @@ FRAPPE_OCR_BENCHMARK=1 bench --site test.localhost run-tests --module frappe_ocr
 ```
 
 The second command runs the separate CPU benchmark with the local Nuqta server.
-For rollout, compare the engines on the same representative scans. Check Arabic text, identifiers,
-amounts, dates, missing rows and processing time. Review totals and item matches before using a draft.
+
+### Compare Nuqta and Waraqa
+
+Prepare the Waraqa models first. On a disposable local site, run the following from the Bench directory.
+
+```sh
+FRAPPE_OCR_COMPARE=1 bench --site test.localhost run-tests --module frappe_ocr.integrations.test_business_ocr --skip-test-records
+tail -8 logs/frappe_ocr_benchmark.log
+```
+
+The test draws four business forms and reads each with both local engines. It checks 39 fields per engine,
+including invoice numbers, item quantities, rates, amounts and dates. A passing test confirms the reference
+mappings and successful transcription. Check the **exact** counts and missed fields in the log to assess accuracy.
+See [field comparison results](CPU_BENCHMARK.md#business-form-comparison) for the scoring method and limitations.
+
+Before rollout, repeat the comparison on anonymized scans from your own suppliers. Use the same image,
+profile, page range and preprocessing for both engines. Check each proposed field against a verified copy
+before correcting it. Count missing rows and extra rows separately. Verify the linked records and calculated
+totals in the draft before using it.
 
 ## License
 

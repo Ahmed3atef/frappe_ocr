@@ -67,6 +67,23 @@ class TestMapping(FrappeTestCase):
 			"Ambiguous",
 		)
 
+	def test_markdown_decimal_cells(self) -> None:
+		if "erpnext" not in frappe.get_installed_apps():
+			self.skipTest("Requires ERPNext")
+		profile = frappe.get_doc("OCR Profile", "Purchase Invoice")
+		text = r"""| Total | Rate | Qty | Item |
+| --- | --- | --- | --- |
+| 250\.50 | 125\.25 | 2 | INK-10 |
+| 350\.00 | 70050 | 5 | A4-80 |"""
+		page = frappe._dict(page_number=1, raw_text=text)
+		rows = extract(frappe._dict(pages=[page]), profile)
+		values = {(r["row_number"], r["target_field"]): r["extracted_value"] for r in rows}
+		self.assertEqual(values[1, "rate"], "125.25")
+		self.assertEqual(values[1, "amount"], "250.50")
+		self.assertEqual(values[2, "amount"], "350.00")
+		self.assertEqual(values[2, "rate"], "70050")
+		self.assertEqual(page.raw_text, text)
+
 	def test_apply_and_update(self):
 		profile, job = self._todo()
 		with self.assertRaises(frappe.ValidationError):

@@ -27,7 +27,11 @@ def parse_page(page: object) -> tuple:
 	for line in [*text.splitlines(), ""]:
 		line = line.strip()
 		if line.count("|") >= 2:
-			cells = [cell.strip() for cell in line.strip("|").split("|")]
+			# Waraqa escapes a leading decimal as Markdown list punctuation.
+			cells = [
+				re.sub(r"^([0-9]+)\\\.([0-9]+)$", r"\1.\2", cell.strip())
+				for cell in line.strip("|").split("|")
+			]
 			if not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
 				rows.append(cells)
 			continue
